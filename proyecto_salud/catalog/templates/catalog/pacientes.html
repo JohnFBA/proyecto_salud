@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Pacientes</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+
+<div class="d-flex justify-content-end mb-3">
+    {% if user.is_authenticated %}
+
+    <div class="d-flex justify-content-end mb-3">
+        <span class="me-3">Hola, {{ user.username }}</span>
+        <form method="post" action="{% url 'admin:logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm">Cerrar sesión</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<body class="bg-light p-4">
+<div class="container">
+    <h2 class="mb-4 text-center">Gestión de Pacientes</h2>
+    {% if messages %}
+
+    <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" class="card p-3 mb-4">
+        {% csrf_token %}
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Documento</label>
+                {{ form.documentoComp }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Tipo de documento</label>
+                {{ form.tipoDocumento }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Entidad (Prestador asociado)</label>
+                {{ form.codigoEntidad }}
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Primer apellido</label>
+                {{ form.primerApellido }}
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Segundo apellido</label>
+                {{ form.segundoApellido }}
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Primer nombre</label>
+                {{ form.primerNombre }}
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Segundo nombre</label>
+                {{ form.segundoNombre }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Fecha de nacimiento</label>
+                {{ form.fechaNacimiento }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Sexo biológico</label>
+                {{ form.sexoBiologico }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Identidad de género</label>
+                {{ form.identidadGenero }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Pertenencia étnica</label>
+                {{ form.idEtnia }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Comunidad</label>
+                {{ form.idComunidad }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Municipio actual</label>
+                {{ form.codigoMunicipioActual }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Ocupación</label>
+                {{ form.codigoOcupacion }}
+            </div>
+        </div>
+
+        <div class="mt-4 text-end">
+            {% if ver %}
+            <a href="{% url 'pacientes' %}" class="btn btn-secondary">Volver</a>
+            {% elif editar %}
+
+            <input type="hidden" name="documentoComp" value="{{ editar.documentoComp }}">
+            <button type="submit" name="editar" class="btn btn-primary">Actualizar</button>
+            <a href="{% url 'pacientes' %}" class="btn btn-secondary">Cancelar</a>
+            {% else %}
+            <button type="submit" name="crear" class="btn btn-success">Guardar</button>
+            {% endif %}
+        </div>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-primary">
+        <tr>
+            <th>Documento</th>
+            <th>Nombre</th>
+            <th>Apellidos</th>
+            <th>Sexo</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for paciente in pacientes %}
+        <tr>
+            <td>{{ paciente.documentoComp }}</td>
+            <td>{{ paciente.primerNombre }} {{ paciente.segundoNombre }}</td>
+            <td>{{ paciente.primerApellido }} {{ paciente.segundoApellido }}</td>
+            <td>{{ paciente.sexoBiologico }}</td>
+            <td>
+                <a href="?ver_id={{ paciente.documentoComp }}" class="btn btn-info btn-sm">Ver</a>
+                <a href="?editar_id={{ paciente.documentoComp }}" class="btn btn-warning btn-sm">Editar</a>
+                <form method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="documentoComp" value="{{ paciente.documentoComp }}">
+                    <button type="submit" name="eliminar" class="btn btn-danger btn-sm">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted">No hay pacientes registrados.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>
